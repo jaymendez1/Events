@@ -1,0 +1,39 @@
+-- Run this in phpMyAdmin SQL tab (create database first or uncomment below).
+-- Database name used by connect.php: event_system
+
+CREATE DATABASE IF NOT EXISTS event_system;
+USE event_system;
+
+-- Participants
+CREATE TABLE IF NOT EXISTS participants (
+  partID INT AUTO_INCREMENT PRIMARY KEY,
+  partFname VARCHAR(100) NOT NULL,
+  partLname VARCHAR(100) NOT NULL,
+  partDrate DECIMAL(10,2) NOT NULL DEFAULT 0.00
+);
+
+-- Events (evCode is the event code you type when adding an event)
+CREATE TABLE IF NOT EXISTS events (
+  evCode VARCHAR(20) NOT NULL PRIMARY KEY,
+  evName VARCHAR(200) NOT NULL,
+  evDate DATE DEFAULT NULL,
+  evVenue VARCHAR(200) DEFAULT NULL,
+  evRFee DECIMAL(10,2) NOT NULL DEFAULT 0.00
+);
+
+-- Registration (links one participant to one event)
+CREATE TABLE IF NOT EXISTS registration (
+  regCode INT AUTO_INCREMENT PRIMARY KEY,
+  partID INT NOT NULL,
+  evCode VARCHAR(20) NOT NULL,
+  regDate DATE NOT NULL,
+  regFpaid DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  regPmode VARCHAR(20) NOT NULL,
+  CONSTRAINT fk_reg_participant FOREIGN KEY (partID) REFERENCES participants(partID)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_reg_event FOREIGN KEY (evCode) REFERENCES events(evCode)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  UNIQUE KEY uniq_part_event (partID, evCode)
+);
+
+-- regPmode: use values like 'card' or 'cash' when inserting from the form
